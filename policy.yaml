@@ -1,0 +1,35 @@
+# Governance policy. Metadata (sensitivity tags) lives next to the policy so a
+# catalog such as Purview or Alation could generate this file in a real deployment.
+max_rows_default: 100
+
+sensitivity:            # table.column -> tag; masks below key off tags
+  customers.full_name: pii
+  customers.email: pii
+  customers.national_id: restricted
+  orders.unit_cost: confidential
+
+roles:
+  admin:
+    max_rows: 1000
+    tables:
+      customers: {columns: "*"}
+      orders: {columns: "*"}
+
+  analyst:
+    max_rows: 100
+    tables:
+      customers:
+        columns: [customer_id, full_name, email, region, segment, signup_date]
+        mask: {full_name: initials, email: email_domain_only}
+      orders:
+        columns: [order_id, customer_id, order_date, amount, status]   # unit_cost hidden
+
+  regional_south:
+    max_rows: 50
+    attributes: {region: South}
+    tables:
+      customers:
+        columns: [customer_id, region, segment, signup_date]
+        row_filter: "region = {region}"
+      orders:
+        columns: [order_id, customer_id, order_date, amount, status]
