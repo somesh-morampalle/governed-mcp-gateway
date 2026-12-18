@@ -3,7 +3,10 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
+        strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
       matrix:
         python: ["3.11", "3.12", "3.13"]
     steps:
